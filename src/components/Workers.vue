@@ -22,11 +22,17 @@
 
 <script setup>
 import { useRootStore } from '../stores/root'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 const store = useRootStore()
 const workersId_ordersBolean = ref([])
 const salary = []
+
+const maintenance = ref(0)
+const maintenance_insess = sessionStorage.getItem('maintenance')
+if(maintenance_insess){
+  maintenance.value = Number(maintenance_insess) 
+}
 
 const max_new_worker = ref(5)
 const max_new_worker_sess = sessionStorage.getItem('max_new_worker')
@@ -66,21 +72,47 @@ for(let i of store.workers){
   workersId_ordersBolean.value.push(true)
 }
 
+watch(() => maintenance.value >= 10, () => {
+  maintenance.value = 0
+  sessionStorage.setItem('maintenance', maintenance.value)
+  const randint = Math.round(Math.random() * (5000 - 2000 + 1)) + 1000
+  if(store.monney >= randint){
+    store.addMoney(-randint)
+    store.ErorValue('Техобслуживание! Списано автоматически!')
+  } else {
+    store.ErorValue('Техобслуживание! Вы абонкротились!!!!!!!')
+  }
+})
+
 setInterval(function order(){
   let index = workersId_ordersBolean.value.indexOf(true) 
   if(index == -1){
-    store.ErorValue('Заплатите зарплату работникам! Иначе вы не сможете брать новые заказы!')
+      store.ErorValue('Заплатите зарплату работникам! Иначе вы не сможете брать новые заказы!')
   } else {
     salary.push(salary.length + 1)
+    maintenance.value += 1
+    sessionStorage.setItem('maintenance', maintenance.value)
+    const randomdit = Math.random()
+    if(randomdit >= 0.7){
+      const intrandom = Math.round(Math.random() * (10000 - 1000 + 1)) + 1000
+      if(store.monney >= intrandom){
+        setTimeout(() => {
+          store.addMoney(-intrandom)
+        }, 6000)
+        store.ErorValue('Штраф! Он списан автоматически!')
+      } else {
+        store.ErorValue('Штраф! Вы абонкротились!!!!!!')
+        sessionStorage.clear()
+      }
+    }
+    sessionStorage.setItem('maintenance', maintenance.value)
     workersId_ordersBolean.value[index] = false
     sessionStorage.setItem('workersId_ordersBolean', JSON.stringify(workersId_ordersBolean.value) )
     index = workersId_ordersBolean.value.indexOf(true)
     setTimeout(() => {
-      store.addMoney(1000)
+      store.addMoney(Math.floor(Math.random() * (5000 - 1000 + 1)) + 1000)
     }, 600)
   }
-  
-  
 }, 10000)
 
 </script>

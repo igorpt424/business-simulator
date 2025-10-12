@@ -2,9 +2,9 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 
 export const useRootStore = defineStore('root', () => {
-  const monney = ref(1000000)
-  const workers = ref([1, 2])
-  const cars = ref([1, 2, 3, 4, 5])
+  const monney = ref(500000)
+  const workers = ref([])
+  const cars = ref([])
   const eror = ref('')
   const statys_eror = ref(200)
 
